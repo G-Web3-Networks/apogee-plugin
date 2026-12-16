@@ -84,7 +84,7 @@ After signing in, the **landing page** lists the organization's projects and sta
 2. **Create a project.** It starts blank, in Staging.
 3. **Tables, roles and actions** ([app-design](app/design.md)).
 4. **Logic,** one function per action ([app-logic](app/logic.md)).
-5. **Build,** at the core release picked on Home: the program and its identity, or every reason it does not build.
+5. **Build,** at the core release picked on Home: the program and its identity, or every reason it does not build. Until the deployment's contracts are confirmed, each Build changes its program, as each upgrade does after that: tell the developer to download the fresh deployment file from Settings › API keys, which `npx @gweb3/apogee dev`, not published yet, will ask for.
 6. **The backend:** the route that takes users' requests, sealing, the webhook and watching Ethereum, around the Apogee service ([backend-principles](backend/principles.md), then the other backend topics).
 7. **The frontend:** user addresses and signing, with Apogee's signing kit, the package `apogee-signing-kit`, and each request's status.
 8. **Operations:** ADMIN's genesis holders, two kept apart, one of them the Apogee service's own key, made before the first deployment (§6); the webhook endpoint; the proving capacity; and, a person's in the console, the fuel depot wallet, the deployment's contracts and their fuel, and the version's service key and the service's deployment file, on Settings › API keys.
