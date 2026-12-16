@@ -44,7 +44,7 @@ Use their words in place of the angle brackets.
 | Time | "Does anything in your app open or close at a certain time?" | A status that your backend changes, through an action it signs as ADMIN |
 | Withdrawals | "Should users be able to move their funds back to Ethereum from inside your app?" | Yes, with a withdraw action |
 | App tokens | "Does your app keep points or credits of its own, which never leave it?" | None, until they say so |
-| ADMIN | "Which two people or devices should hold the keys that control your app? Keep them apart." | Two genesis holders: the Apogee service's key, on the backend's server, and one kept offline. A person enters them in the console |
+| ADMIN | "Which two people or devices should hold the keys that control your app? Keep them apart." | Two genesis holders: the Apogee service's key, on the backend's server, and one kept offline |
 | Fuel | "Which Ethereum account will pay, in ETH, to settle your app's batches on Ethereum?" | Their fuel depot wallet. A person connects it in the console |
 
 ## Words to keep out of the conversation
