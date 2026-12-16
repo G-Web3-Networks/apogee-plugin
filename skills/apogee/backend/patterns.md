@@ -5,7 +5,7 @@ description: How to write each part of an Apogee backend so that the rules hold.
 
 # Backend patterns
 
-How to write each part so that [the rules](rules.md) hold. Every call below is to the Apogee service, which listens on the backend's own machine alone; [the guide](../guide.md) §8 defines the words.
+How to write each part so that [the rules](rules.md) hold. Every call below is to the Apogee service, which listens on the backend's own machine alone; [the guide](../guide.md) §8 defines the words. Apogee's CLI is to run it beside the server, `npx @gweb3/apogee dev -- <the server's command>`, which gives the server `APOGEE_SERVICE_URL` and `APOGEE_ADMIN_TOKEN_FILE` and starts the service again on a new program; the CLI is not published yet, so a developer cannot run it yet ([the guide](../guide.md) §6).
 
 ## 1. The intake route
 

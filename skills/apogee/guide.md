@@ -139,7 +139,7 @@ A live app changes only by a new version. The first, the Initial Release, goes l
   - **Batches that take the vault's deposits and forced exits.** Until they do, each deposit or forced exit queued lets anyone freeze the vault 14 days later.
   - **Exit data on Ethereum.** Nothing is posted to Ethereum yet, so after a freeze or a cease, exits rest on Apogee's copy of the state. Before launch, each batch's balance changes, and those of the tables that hold funds, go to Ethereum, the same for every app.
   - **The exit of value in tables that hold funds.** After a freeze or a cease, that value has no way out yet.
-  - **`npx @gweb3/apogee`,** which is to download the Apogee service of the project's core release and run it on the developer's machine; until then Apogee does not hand the service out. The signing kit's package is not published yet either.
+  - **Apogee's CLI, `@gweb3/apogee`, is written but not published,** so a developer cannot run it yet, and until it is, Apogee does not hand the service out. Then `npx @gweb3/apogee init` will link the developer's repository to a deployment, its service key typed by the developer at a terminal, never by you, and add Apogee's MCP server to the repository's agent settings and AGENTS.md; and `npx @gweb3/apogee dev -- <the server's command>` will run the Apogee service of the project's core release beside their server. The npm package named `apogee` alone is another's: never suggest `npx apogee`. The signing kit's package is not published yet either.
 
 ## 7. Topics
 
