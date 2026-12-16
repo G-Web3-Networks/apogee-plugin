@@ -1,0 +1,6 @@
+{
+  "name": "apogee",
+  "description": "Apogee's plugin: its MCP server and its guide as a skill.",
+  "owner": { "name": "Apogee" },
+  "plugins": [{ "name": "apogee", "source": "./" }]
+}

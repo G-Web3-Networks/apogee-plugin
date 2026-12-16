@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "apogee": {
+      "type": "http",
+      "url": "https://apogee.gweb3.io/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://apogee.gweb3.io/oauth/authorize",
+            "tokenUrl": "https://apogee.gweb3.io/oauth/token",
+            "client": { "mode": "cimd" }
+          }
+        }
+      }
+    }
+  }
+}
