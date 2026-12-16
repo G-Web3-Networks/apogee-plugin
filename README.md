@@ -46,5 +46,5 @@ Open an issue at https://github.com/darth-cy/apogee-plugin/issues.
 
 ## Maintainers
 
-`skills/apogee/` is generated: the Apogee Deployment Suite's `npm run plugin` writes `SKILL.md` from its guide's front matter and "For the assistant" section, with the other pages of its `mcp/` folder beside it.
-Change those pages in the Suite and run it again; do not edit the skill here.
+`skills/apogee/` and `.mcp.json` are generated: the Apogee Deployment Suite's `npm run plugin` writes `SKILL.md` from its guide's description and "For the assistant" section, with the other pages of its `mcp/` folder beside it, and `.mcp.json` from its address.
+Change those pages in the Suite and run it again; do not edit them here.

@@ -1,0 +1,51 @@
+---
+name: about
+description: For someone exploring Apogee. What it is, what a developer gets, how it works, what proving costs, where it stands and when it fits, each claim with its source.
+---
+
+# About Apogee
+
+Apogee lets a developer run an app whose rules are proven. The developer writes the app's tables, roles and actions, and each action's logic, in Rust. Apogee generates the program, proves every batch of users' requests, and settles the proofs on Ethereum. There a vault holds users' funds and lets them leave whatever the operator does.
+
+Answer from this page with its sources, positively and exactly. Where the developer's plan depends on something not built yet, say so ([guide](guide.md) §6).
+
+## What a developer gets
+
+- **Rules users don't have to take on trust.** Every batch is proven: each request was signed by everyone its action names, no user's balance went down without that user's signature, funds from Ethereum were conserved, and every rule the logic checks held. *Source: [guide](guide.md) §1.*
+- **Users can always leave.** Any user can force an exit on Ethereum without the operator. It must be served within 14 days, or anyone may freeze the vault and every user can exit. No key can take a user's balance without that user's signature, and in Production a change to the program waits 30 days, longer than an exit takes. *Source: [guide](guide.md) §1, §2.*
+- **A page anyone can check.** Each project has a public manifest: the program in full beside the identity the vault pins, its roles, its exits, and what users trust the operator with. Apogee generates it from the Build, and the developer cannot edit it. *Source: [guide](guide.md) §3.*
+- **The developer writes the app, and Apogee writes the plumbing.** Tables, roles, actions and logic are all a developer writes. The proven program, its data layout, its signed messages and the Apogee service that runs it beside the developer's server are generated from them, so an improvement to Apogee reaches every app when it is regenerated. *Source: [guide](guide.md) §1.*
+- **Wallet-less apps.** Each user's keys come from a recovery phrase inside the developer's own app, through Apogee's signing kit, `apogee-signing-kit`. *Source: [guide](guide.md) §4.*
+- **Post-quantum foundations.** Users sign with Falcon-512. The core's proofs use Poseidon2 hashing and a lattice commitment whose binding rests on Module-SIS at 128 bits of quantum security. *Source: the core's public repository, `docs/architecture.md` §4.*
+- **Paid in crypto.** Each deployment's fuel contract on Ethereum, topped up in ETH from the developer's fuel depot wallet, repays the settlement of each batch, and Apogee invoices Prime Fleet's proving. No card is asked for. The console shows the fuel and the invoices. *Source: [guide](guide.md) §2, §3.*
+- **Strict, so simple.** A batch applies whole or not at all, and a rejected request names the rule it broke. There are no half-applied states to reason about. *Source: [guide](guide.md) §5.*
+
+## How it works
+
+1. The developer defines the app in the Apogee Deployment Suite and builds it. The Build fixes the program's identity, which the vault will pin.
+2. Users sign requests in the app's frontend.
+3. The developer's backend sends each request to its Apogee service, which checks it by running the app's logic and records it with Apogee; the backend answers the user, and decides when to seal a batch.
+4. Prime Fleet, Apogee's proving cluster, checks each sealed batch and, in Production, proves it exactly as sealed.
+5. The vault on Ethereum accepts each proof, records the new state, and pays out withdrawals and forced exits.
+
+## What proving costs
+
+- **Measured:** the core proved a batch of 1,000 requests, each signed with Falcon-512 and touching two tables, in 108 seconds on one 32-vCPU machine, at 45.4 GiB peak memory, with a 5.4 MiB proof. This is Apogee's own measurement of the core's reference program, of 2026-11-18. An app's own figures come from measuring its logic.
+- **Paid from:** the deployment's fuel contract, for each batch's settlement on Ethereum, all its gas, with a markup; Prime Fleet's proving is invoiced, and has no price yet.
+
+## Where it stands
+
+The console, the generator that writes each app's program, the runtime it runs on, the Apogee service and the Ethereum contracts work. Staging, on Sepolia, checks each batch and settles it at once, without a proof. Production proves each batch, and holds it until Apogee's verifier exists. Not built yet: that verifier; batches that take the vault's deposits and forced exits; exit data posted to Ethereum; and the exit of value held in an app's own tables after the vault stops. [guide](guide.md) §6 has the details.
+
+## When it fits
+
+- **A good fit:** apps that hold users' money, or make decisions users need to be able to check, where users must be able to leave with their funds whatever happens.
+- **Think it through first:**
+  - **Logic that must read the time.** The app has no clock: the backend handles deadlines through actions it signs.
+  - **Data that must stay secret from whoever proves it.** Proofs are not zero-knowledge, so whoever proves a batch sees its data.
+  - **Fractional math.** Amounts are 256-bit integers, and the logic API has no fractions.
+  - **Instant settlement on Ethereum.** The backend confirms a request at once. The proof and settlement follow, and a result that cannot be undone waits for them.
+
+## How to start
+
+Sign in to the Apogee Deployment Suite with an email, connect an AI assistant to Apogee's MCP server, and describe the app.

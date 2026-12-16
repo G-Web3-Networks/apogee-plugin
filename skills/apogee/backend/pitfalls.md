@@ -1,0 +1,51 @@
+---
+name: backend-pitfalls
+description: Known mistakes in an Apogee backend, what each one causes and the rule it breaks. For reviewing code and diagnosing failures
+---
+
+# Backend pitfalls
+
+Each mistake below ends the same way: a user was told "confirmed" and the request is taken back or lost, or funds are stuck until users exit. The rule numbers are those of [rules.md](rules.md), the patterns those of [patterns.md](patterns.md), and the words are defined there and in [the guide](../guide.md) §8.
+
+## Confirming
+
+| Mistake | What happens | Rule |
+|---|---|---|
+| Checking a request with the backend's own code, such as a balance comparison in SQL or a cached balance, instead of the service | One day the two disagree, and the backend promises what the service rejects | 1 |
+| Telling the user "confirmed" before the service answered `confirmed` | A request answered `full`, `standby` or `halted` was never recorded, and is lost | 1 |
+| A job that sends its ADMIN action again without its `key` when it retries | The service signs another action, and it applies twice | pattern 2 |
+| Signing a new request when a reply was lost | Two actions apply instead of one | pattern 3 |
+| Treating a rejected request as dead | It stays usable, and passes once the state allows it, until its signer's next request in its lane applies or it is revoked | pattern 3 |
+| Updating the app's own records from webhooks | They drift from what was confirmed, and a user reads an old balance after a confirmation | pattern 4 |
+| Showing a balance before `confirmed` | The screen shows a result and then takes it back | pattern 12 |
+
+## Sealing and returned batches
+
+| Mistake | What happens | Rule |
+|---|---|---|
+| Sealing rarely, with a deposit or forced exit waiting | Once it has waited 14 days unsettled, anyone may freeze the vault, for good | 2 |
+| Dropping the requests answered `full` | Users' requests are lost, though nothing failed | 2 |
+| No handler for `batch.returned`, or a body limit too small for it | The returned requests are never sent again, and their users' confirmations are lost | 3 |
+| Keeping the seqs of a returned batch's requests | Later requests take those seqs, so a stored seq names another request | pattern 7 |
+
+## Operations
+
+| Mistake | What happens | Rule |
+|---|---|---|
+| Revoking the old key's ADMIN before the new key's grant has settled | The service refuses it, `revokes_service_admin`; a service started on a key that holds no ADMIN halts | pattern 11 |
+| Going live with the service running, or with a batch not yet settled | The Suite refuses the go-live until the deployment is drained | 4 |
+| Starting the service with the previous version's key after a go-live in Production | Apogee no longer accepts that key: the version's own replaced it | pattern 11 |
+| All ADMIN keys kept in one place | Losing them, or having them stolen, ends the deployment | operations |
+| A secret of the service in the repository, in `.env` or in the frontend | Whoever reads it can sign as the service's ADMIN key, write the deployment or seal | operations |
+| Acting on `confirmed` for a result that cannot be undone | One of the events at the end of rules.md takes the request back after the app has acted on it outside Apogee | operations |
+
+## Abuse
+
+| Mistake | What happens | Where |
+|---|---|---|
+| No limits on the intake route | A flood of valid requests drains the fuel contract, fills the open batch and makes every user wait | abuse |
+| Limiting by user address alone | Addresses cost nothing to make, so the limit is easily dodged | abuse |
+| An action any user can sign that creates records with nothing at stake | The state grows without bound, and every record stays until logic removes it | abuse |
+| A route that passes users' input to the service's `/admin` or `/seal` | Anyone can have the backend's ADMIN key sign, or seal at will | abuse |
+| A recovery phrase or a secret key sent to the backend | The backend now holds users' keys: one breach exposes them all | pattern 12 |
+| A webhook endpoint that skips the signature check | Anyone can post fake events, and the backend acts on them | abuse |

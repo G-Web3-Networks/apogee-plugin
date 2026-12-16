@@ -9,7 +9,9 @@
             "type": "oauth",
             "authorizationUrl": "https://apogee.gweb3.io/oauth/authorize",
             "tokenUrl": "https://apogee.gweb3.io/oauth/token",
-            "client": { "mode": "cimd" }
+            "client": {
+              "mode": "cimd"
+            }
           }
         }
       }
