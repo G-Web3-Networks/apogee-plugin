@@ -32,12 +32,12 @@ app frontend ──signed requests──▶ backend ──▶ Apogee service ─
 
 - **The app's frontend** is the developer's. Each user has a **user address**, from keys that a recovery phrase makes inside the app, and signs requests there with Apogee's signing kit. Apps are wallet-less: signing lives in the app.
 - **The backend** is the developer's own server. It makes every business decision, sends each request to its Apogee service, and decides when to seal.
-- **The Apogee service** is Apogee's program, which the developer runs beside their server, on their own machines. It confirms each request by running the app's logic and records it with Apogee; when the backend says so, it seals the open batch and signs its statement with its ADMIN key.
+- **The Apogee service** is Apogee's program, one for every project at a core release, which the developer runs beside their server, on their own machines. It confirms each request by running the app's logic and records it with Apogee; when the backend says so, it seals the open batch and signs its statement with its ADMIN key.
 - **Prime Fleet**, Apogee's proving cluster, checks each sealed batch and, in Production, proves it, exactly as sealed, or returns it whole, with its reason. Its machines are the Prover Hosts.
 - **The vault** is a contract on Ethereum. It holds the funds users bring in, accepts each batch, and pays out withdrawals and forced exits.
 - **The Apogee Deployment Suite** is the console, where the developer defines the app, sets up its deployments and launches it.
 
-The developer writes the app's **structure** (tables, roles and actions) and each action's **logic**, in Rust, in the Suite. Apogee generates the rest: the program that is proven, how its data is laid out and moved, and the Apogee service that runs it.
+The developer writes the app's **structure** (tables, roles and actions) and each action's **logic**, in Rust, in the Suite. Apogee generates the rest: the program that is proven, how its data is laid out and moved, and the same program as WebAssembly, which the Apogee service runs.
 
 **A proof guarantees** that every request applied was signed by each of its action's signers; that no user's balance went down except by a request that user signed; that funds brought from Ethereum were conserved; that every rule the logic checks held; and that a holder of ADMIN authorized the batch.
 
@@ -133,13 +133,13 @@ A live app changes only by a new version. The first, the Initial Release, goes l
 
 ## 6. What is built
 
-- **Built:** the console and every page above; Build, which compiles each program at its core release; the runtime and the Apogee service; Prime Fleet's checks and proofs; each deployment's contracts, created from the fuel depot wallet and confirmed by the Suite; Staging, on Sepolia, whose batches are checked and settle at once; Production, whose batches are proven; the webhooks; versions, from creation to go-live, each with its public page; the public manifest; Metrics; the capacity and the invoices; deletion through the vault's close; escapes, once a vault has stopped; and Apogee's MCP server, its tools and the approval page.
+- **Built:** the console and every page above; Build, which compiles each program at its core release; the runtime and the Apogee service, shared by every project at a core release; Prime Fleet's checks and proofs; each deployment's contracts, created from the fuel depot wallet and confirmed by the Suite; Staging, on Sepolia, whose batches are checked and settle at once; Production, whose batches are proven; the webhooks; versions, from creation to go-live, each with its public page; the public manifest; Metrics; the capacity and the invoices; deletion through the vault's close; escapes, once a vault has stopped; and Apogee's MCP server, its tools and the approval page.
 - **Not built yet:**
   - **Apogee's verifier.** Until it exists, a Production batch is proven, then held: it never settles, so the open batch behind it fills, then answers `full`. A Production deployment that has sealed a batch can then neither go live on a new version nor close step by step: Cease now remains.
   - **Batches that take the vault's deposits and forced exits.** Until they do, each deposit or forced exit queued lets anyone freeze the vault 14 days later.
   - **Exit data on Ethereum.** Nothing is posted to Ethereum yet, so after a freeze or a cease, exits rest on Apogee's copy of the state. Before launch, each batch's balance changes, and those of the tables that hold funds, go to Ethereum, the same for every app.
   - **The exit of value in tables that hold funds.** After a freeze or a cease, that value has no way out yet.
-  - **`npx @gweb3/apogee`,** which is to run the project's Apogee service on the developer's machine; until then Apogee does not hand the service out. The signing kit's package is not published yet either.
+  - **`npx @gweb3/apogee`,** which is to download the Apogee service of the project's core release and run it on the developer's machine; until then Apogee does not hand the service out. The signing kit's package is not published yet either.
 
 ## 7. Topics
 
