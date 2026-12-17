@@ -35,7 +35,7 @@ Answer from this page with its sources, positively and exactly. Where the develo
 
 ## Where it stands
 
-The console, the generator that writes each app's program, the runtime it runs on, the Apogee service and the Ethereum contracts work. Staging, on Sepolia, checks each batch and settles it at once, without a proof. Production proves each batch, and holds it until Apogee's verifier exists. Not built yet: that verifier; batches that take the vault's deposits and forced exits; exit data posted to Ethereum; and the exit of value held in an app's own tables after the vault stops. [guide](guide.md) §6 has the details.
+The console, the generator that writes each app's program, the runtime it runs on, the Apogee service and the Ethereum contracts work. Staging, on Sepolia, checks each batch and settles it at once, without a proof. Production proves each batch and settles it, the app's own verifier checking the proof. Not built yet: the core's proof for that verifier, so Production takes no app yet; batches that take the vault's deposits and forced exits; exit data posted to Ethereum; and the exit of value held in an app's own tables after the vault stops. [guide](guide.md) §6 has the details.
 
 ## When it fits
 

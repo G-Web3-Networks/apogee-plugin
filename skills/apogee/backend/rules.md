@@ -29,7 +29,7 @@ A confirmed request then follows its batch, as `GET /status/<seq>` gives it: `se
 - **Do.** Seal the open batch, `POST /seal`, when the business needs its requests settled: on a timer, at a count, or when a result must be final. Apogee never seals on its own, so when a request settles is the backend's choice. One sealed batch is in flight at a time: until it settles, a seal is refused, `in_flight`, and the open batch keeps taking requests. When the service answers `full`, hold new requests, losing none, and send them again once the batch in flight has settled and the open batch is sealed. However rarely the backend seals, it seals, and lets the batch settle, within 14 days of any deposit or forced exit.
 - **Why.** A seal is the instruction to prove: nothing is proven or settled without it. A deposit or forced exit left unsettled for 14 days lets anyone freeze the vault, for good, which takes back everything not yet settled.
 - **Check.** Stall the batch in flight: the service answers `full`, the backend holds every request meanwhile, and seals as soon as that batch settles. An alarm fires on the oldest unsettled deposit or forced exit well before 14 days.
-- **Not built yet.** No batch takes the vault's deposits and forced exits yet, so today each one queued lets anyone freeze the vault 14 days later. And until Apogee's verifier exists, a Production batch is proven, then held: it never settles, so the open batch behind it fills, then answers `full`.
+- **Not built yet.** No batch takes the vault's deposits and forced exits yet, so today each one queued lets anyone freeze the vault 14 days later.
 
 ## 3. Handle returned batches
 
