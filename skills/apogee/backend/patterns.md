@@ -46,7 +46,7 @@ Serve rows and balances from the service's confirmed state, `GET /rows/<table>?<
 ## 6. Sealing
 
 - **When.** As rule 2 says, watching deposits and forced exits (§8). `POST /seal` takes the service's token.
-- **Its answers.** `sealed`, with the batch's number; `empty`, with nothing to seal; `in_flight`, the batch before has not settled: seal again once it has, as `batch.settled` or `GET /health` says; `returned`, the open batch was past a limit at its seal, or a batch before it came back, and the service restores (§7); and `vault_stopped` (§9).
+- **Its answers.** `sealed`, with the batch's number; `empty`, with nothing to seal; `in_flight`, the batch before has not settled: seal again once it has, as `batch.settled` or `GET /health` says; `returned`, the open batch was past a limit at its seal, or a batch before it came back, and the service restores (§7); `vault_stopped` (§9); and `blacklisted`, as Apogee's staff have blacklisted the app: until they lift it, the service answers every request `standby` with that reason, and it goes on by itself once they have.
 - **`full`.** Keep the requests answered `full`, in order, tell their users to wait, and send them again once the next seal is taken.
 
 ## 7. A returned batch
