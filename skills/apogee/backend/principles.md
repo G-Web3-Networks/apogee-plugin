@@ -21,4 +21,6 @@ One thing must never happen. The backend tells a user "confirmed", and a later s
 8. **Know what the backend is trusted for.** Which requests go in, in what order and when; its decisions within the limits users signed; and the judgment in every action it signs as ADMIN. It cannot debit a user without that user's signature. A guarantee users rely on belongs in the program's logic, where the proof enforces it.
 9. **Limit what comes in.** Every request that is proven is paid for, from the fuel contract and Apogee's invoices, and user addresses cost nothing to make. Turn floods away before they reach the service ([abuse.md](abuse.md)).
 
+**Seals have a pace.** A deployment takes at most one seal an hour, its first at any time, and each batch has one fixed cost to prove and settle on Ethereum, however few requests it holds. So the open batch fills between seals, which costs less for each request, and nothing waits on a seal: the backend keeps confirming requests, and seals once the hour allows ([rules.md](rules.md) rule 2).
+
 The rules that carry these out are in [rules.md](rules.md). The words they use are [the guide](../guide.md)'s, §8.

@@ -10,13 +10,13 @@ Four rules keep a confirmed request from being taken back. Each says what to do,
 ## The service's answers
 
 To a user's request, `POST /confirm`, or an action the service signs as ADMIN, `POST /admin`, the service answers one of:
-- `confirmed`, with its seq, its batch and its position there: recorded with Apogee, in the open batch, before the answer. The same request sent again gets the same answer, marked `again`.
+- `confirmed`, with its id, its seq, its batch and its position there: recorded with Apogee, in the open batch, before the answer. The same request sent again gets the same answer, marked `again`, after a restart too.
 - `rejected`, with the code of the rule that failed, such as `insufficient_balance`: nothing is recorded, and the service forgets it ([patterns.md](patterns.md) §3).
-- `full`, with its reason: the open batch has no room for it, so nothing is recorded, and the answer urges a seal (rule 2).
-- `standby`, with the reason: the service records nothing now, as it is starting or restoring, or Apogee refuses it the deployment, naming Apogee's code. Send it again later.
+- `full`, with its reason: the open batch has no room for it, so nothing is recorded, and the answer says when the open batch may be sealed, with `next_seal` where the hour holds that seal back (rule 2).
+- `standby`, with the reason: the service records nothing now, as it is starting or restoring, or Apogee refuses it the deployment, naming Apogee's code. Send it again later. Once Apogee refuses its key for good, `forbidden` as when a promotion moved the key to another deployment, or `retired` as when the deployment has ended, the service writes no more, and the reason names the file to start it with.
 - `halted`, with the reason: the service stopped, in one of four cases ([patterns.md](patterns.md) §10).
 
-A confirmed request then follows its batch, as `GET /status/<seq>` gives it: `sealed`; `proving`, once a machine of Prime Fleet's takes it; `executed` in Staging, or `proven` in Production; `rolling`, while its submission reaches Ethereum; and `settled`.
+A confirmed request then follows its batch, as `GET /status/<seq or id>` gives it, after a restart too: `sealed`; `proving`, once a machine of Prime Fleet's takes it; `executed` in Staging, or `proven` in Production; `rolling`, while its submission reaches Ethereum; and `settled`.
 
 ## 1. Confirm only through the service
 
@@ -26,10 +26,12 @@ A confirmed request then follows its batch, as `GET /status/<seq>` gives it: `se
 
 ## 2. Seal, and settle in time
 
-- **Do.** Seal the open batch, `POST /seal`, when the business needs its requests settled: on a timer, at a count, or when a result must be final. Apogee never seals on its own, so when a request settles is the backend's choice. One sealed batch is in flight at a time: until it settles, a seal is refused, `in_flight`, and the open batch keeps taking requests. When the service answers `full`, hold new requests, losing none, and send them again once the batch in flight has settled and the open batch is sealed. However rarely the backend seals, it seals, and lets the batch settle, within 14 days of any deposit or forced exit.
+- **Do.** Seal the open batch, `POST /seal`, when the business needs its requests settled: on a timer, at a count, or when a result must be final. Apogee never seals on its own, so when a request settles is the backend's choice. One sealed batch is in flight at a time: until it settles, a seal is refused, `in_flight`, and the open batch keeps taking requests; and a deployment seals at most one batch an hour (below). When the service answers `full`, hold new requests, losing none, and send them again once the batch in flight has settled, `next_seal` has passed and the open batch is sealed. However rarely the backend seals, it seals, and lets the batch settle, within 14 days of any deposit or forced exit.
 - **Why.** A seal is the instruction to prove: nothing is proven or settled without it. A deposit or forced exit left unsettled for 14 days lets anyone freeze the vault, for good, which takes back everything not yet settled.
-- **Check.** Stall the batch in flight: the service answers `full`, the backend holds every request meanwhile, and seals as soon as that batch settles. An alarm fires on the oldest unsettled deposit or forced exit well before 14 days.
+- **Check.** Stall the batch in flight: the service answers `full`, the backend holds every request meanwhile, and seals once that batch settles and `next_seal` has passed. An alarm fires on the oldest unsettled deposit or forced exit well before 14 days.
 - **Not built yet.** No batch takes the vault's deposits and forced exits yet, so today each one queued lets anyone freeze the vault 14 days later.
+- **At most one seal an hour.** A deployment's first seal is never refused; a later one sooner than an hour after the seal before is refused, HTTP 429 `cadence`, with `retry_after`, the seconds left, `next_seal`, the time from which a seal is taken, and the header `Retry-After`. As with `in_flight`, the open batch keeps taking requests: keep sending them, and seal once `next_seal` has passed. Never promise a user settlement sooner than one batch an hour allows. Count this hour in the 14 days, and in each drain before a change (rule 4). To check it, seal twice within an hour: the second is refused `cadence`, the requests sent meanwhile are confirmed, and the backend seals once `next_seal` has passed.
+- **One fixed cost a batch.** Each batch's final proof, wrapped for Ethereum in Production, and its settlement there cost the same however few requests it holds, so a fuller batch costs less for each request. Seal when the hour allows and the business needs its requests settled, not after each request.
 
 ## 3. Handle returned batches
 

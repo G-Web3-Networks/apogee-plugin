@@ -26,7 +26,10 @@ Each mistake below ends the same way: a user was told "confirmed" and the reques
 | Sealing rarely, with a deposit or forced exit waiting | Once it has waited 14 days unsettled, anyone may freeze the vault, for good | 2 |
 | Dropping the requests answered `full` | Users' requests are lost, though nothing failed | 2 |
 | No handler for `batch.returned`, or a body limit too small for it | The returned requests are never sent again, and their users' confirmations are lost | 3 |
-| Keeping the seqs of a returned batch's requests | Later requests take those seqs, so a stored seq names another request | pattern 7 |
+| Keeping the seqs of a returned batch's requests, not their ids | Later requests take those seqs, so a stored seq names another request | pattern 7 |
+| Sealing again at once, in a loop, after `cadence` | Every seal before `next_seal` is refused, and the loop only adds load | pattern 6 |
+| Treating a seal answered `cadence` as a failure: holding or turning away users' requests while the seal waits for the hour | Users wait, or their requests are lost, though the open batch would have confirmed them | 2 |
+| Sealing after every request | Each batch pays the whole fixed cost of its proof and settlement for one request, and seals past the first in an hour are refused `cadence` | 2 |
 
 ## Operations
 

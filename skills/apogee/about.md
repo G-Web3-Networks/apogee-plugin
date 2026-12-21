@@ -16,7 +16,7 @@ Answer from this page with its sources, positively and exactly. Where the develo
 - **A page anyone can check.** Each project has a public manifest: the program in full beside the identity the vault pins, its roles, its exits, and what users trust the operator with. Apogee generates it from the Build, and the developer cannot edit it. *Source: [guide](guide.md) §3.*
 - **The developer writes the app, and Apogee writes the plumbing.** Tables, roles, actions and logic are all a developer writes. The proven program, its data layout, its signed messages and the Apogee service that runs it beside the developer's server are generated from them, so an improvement to Apogee reaches every app when it is regenerated. *Source: [guide](guide.md) §1.*
 - **Wallet-less apps.** Each user's keys come from a recovery phrase inside the developer's own app, through Apogee's signing kit, `apogee-signing-kit`. *Source: [guide](guide.md) §4.*
-- **Post-quantum foundations.** Users sign with Falcon-512. The core's proofs use Poseidon2 hashing and a lattice commitment whose binding rests on Module-SIS at 128 bits of quantum security. *Source: the core's public repository, `docs/architecture.md` §4.*
+- **Post-quantum foundations.** Users sign with Falcon-512. The core's proofs use Poseidon2 hashing and a lattice commitment whose binding rests on Module-SIS at 128 bits of quantum security. For Ethereum, each batch's final proof is wrapped in a Groth16 proof, which is not post-quantum. *Source: the core's public repository, `docs/architecture.md` §4 and `docs/spec/recursion.md`.*
 - **Paid in crypto.** Each deployment's fuel contract on Ethereum, topped up in ETH from the developer's fuel depot wallet, repays the settlement of each batch, and Apogee invoices Prime Fleet's proving. No card is asked for. The console shows the fuel and the invoices. *Source: [guide](guide.md) §2, §3.*
 - **Strict, so simple.** A batch applies whole or not at all, and a rejected request names the rule it broke. There are no half-applied states to reason about. *Source: [guide](guide.md) §5.*
 
@@ -32,10 +32,11 @@ Answer from this page with its sources, positively and exactly. Where the develo
 
 - **Measured:** the core proved a batch of 1,000 requests, each signed with Falcon-512 and touching two tables, in 108 seconds on one 32-vCPU machine, at 45.4 GiB peak memory, with a 5.4 MiB proof. This is Apogee's own measurement of the core's reference program, of 2026-11-18. An app's own figures come from measuring its logic.
 - **Paid from:** the deployment's fuel contract, for each batch's settlement on Ethereum, all its gas, with a markup; Prime Fleet's proving is invoiced, and has no price yet.
+- **Per batch:** one fixed cost, whatever the batch holds: its final proof, wrapped for Ethereum, and its settlement there, one check of that proof by the vault's verifier. A small batch pays it in full, as a full one does, so a fuller batch costs less for each request in it. A deployment seals at most one batch an hour. *Source: [guide](guide.md) §5.*
 
 ## Where it stands
 
-The console, the generator that writes each app's program, the runtime it runs on, the Apogee service and the Ethereum contracts work. Staging, on Sepolia, checks each batch and settles it at once, without a proof. Production proves each batch and settles it, the app's own verifier checking the proof. Not built yet: the core's proof for that verifier, so Production takes no app yet; batches that take the vault's deposits and forced exits; exit data posted to Ethereum; and the exit of value held in an app's own tables after the vault stops. [guide](guide.md) §6 has the details.
+The console, the generator that writes each app's program, the runtime it runs on, the Apogee service and the Ethereum contracts work. Staging, on Sepolia, checks each batch and settles it at once, without a proof. Production proves each batch, to one final proof wrapped for Ethereum, which the app's own verifier checks before the batch settles. The first core release that does holds a key from a development setup, valid on test networks only, so for now Production runs on a test network. Not built yet: batches that take the vault's deposits and forced exits; exit data posted to Ethereum; and the exit of value held in an app's own tables after the vault stops. [guide](guide.md) §6 has the details.
 
 ## When it fits
 
@@ -44,7 +45,7 @@ The console, the generator that writes each app's program, the runtime it runs o
   - **Logic that must read the time.** The app has no clock: the backend handles deadlines through actions it signs.
   - **Data that must stay secret from whoever proves it.** Proofs are not zero-knowledge, so whoever proves a batch sees its data.
   - **Fractional math.** Amounts are 256-bit integers, and the logic API has no fractions.
-  - **Instant settlement on Ethereum.** The backend confirms a request at once. The proof and settlement follow, and a result that cannot be undone waits for them.
+  - **Instant settlement on Ethereum.** The backend confirms a request at once, but a deployment seals at most one batch an hour, and the proof and settlement follow the seal: a result that cannot be undone waits for them.
 
 ## How to start
 

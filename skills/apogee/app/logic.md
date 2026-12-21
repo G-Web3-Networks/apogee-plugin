@@ -15,7 +15,7 @@ pub fn <action>(s: &mut State<'_>, a: &Signed<F>)
 
 - **`a` is the request.** Its fields read directly, `a.<field>`, or all at once, `a.fields()`. Its signers are `a.signer(i)`, in declared order, each a payer. Its counter is `a.nonce()`.
 - **`s` is the state:** the tables to read and write, the roles to check, and the balances to move.
-- **The authority** is `app/logic.rs` on the Logic page, the logic API's reference, and `generated/schema.rs`, the names generated from the project's tables, roles and actions. Use only what they list, and never invent a call.
+- **The authority** is `app/logic.rs` on the Logic page, the logic API's reference, and `generated/schema.rs`, the names generated from the project's tables, roles and actions. Use only what they list, and never invent a call. `get_logic_reference` answers both as text, with `generated/lib.rs`, or every reason the project does not generate: read it before writing logic.
 
 ## 2. The calls
 
@@ -42,7 +42,7 @@ pub fn <action>(s: &mut State<'_>, a: &Signed<F>)
 - **Only payers are debited:** a signer of this request, or an entity of the app. Logic cannot make a payer, and one carried into another request fails.
 - **Logic writes only the app's tables.** Apogee's tables change only through `s.balances` and the built-in actions.
 - **The containers are `Vec` and `BTreeMap`,** which the logic API provides.
-- **Build refuses** a logic file that is not one public function of the shape above, with private helpers at most, or that reaches past the logic API and the schema, such as `std`, `unsafe` or an attribute. It then compiles, listing every error with its place.
+- **Build refuses** a logic file that is not one public function of the shape above, with private helpers at most, or that reaches past the logic API and the schema, such as `std`, `unsafe` or an attribute. It then compiles. A compile that fails gives the compiler's own messages as the Build's reason, which `get_project` answers: every error in order, each with its place, and the compiler's summary, within 16,000 characters, its warnings left out first, saying how many lines it left out.
 
 ## 4. What a request costs to prove
 
@@ -54,7 +54,7 @@ The proof covers every instruction the logic runs, so cost follows the work. For
 4. **Its loops and allocations.** Every iteration is proven. Memory is never freed during a batch, so allocate outside loops and size collections up front.
 
 And the backend's levers, for a whole batch:
-- **Fuller batches** spread each batch's fixed costs: the signature check on the batch's statement, and opening and writing back each table it touches.
+- **Fuller batches** spread each batch's fixed costs: the signature check on the batch's statement, opening and writing back each table it touches, and in Production its final proof, wrapped for Ethereum, which the vault's verifier checks once as it settles, the same for a batch of one request as for a full one. A deployment seals at most one batch an hour, so let requests gather in the open batch between seals ([guide](../guide.md) §5).
 - **Proving is paid in whole blocks of work,** so a batch that barely starts a block pays for all of it.
 
 ## 5. Patterns that prove cheaper

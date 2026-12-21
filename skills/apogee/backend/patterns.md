@@ -33,7 +33,7 @@ The request is a unit as Apogee's signing kit writes it, each value in its one J
 
 ## 3. The same request twice
 
-A request is known by its first signer's nonce and its message. Sent again once confirmed, it gets its first answer, marked `again`, or, once its batch has settled and the service has restarted, `stale_nonce`: either way it applies once. A rejected request is forgotten, as on Ethereum: sent again, it is judged again, on the state then, so one the state refused may pass later. It stays usable until its signer's next request in the same lane applies, or a `revoke`: a user who wants it dead sends either. So a frontend that hears nothing sends the same bytes again, and signs anew only for a new intent.
+A request is known by its id, a hash of its deployment and the message its signers sign, which the signing kit's `requestId` gives before it is sent (§12). Sent again once confirmed, it gets its first answer, marked `again`, after a restart too: it applies once. A rejected request is forgotten, as on Ethereum: sent again, it is judged again, on the state then, so one the state refused may pass later. It stays usable until its signer's next request in the same lane applies, or a `revoke`: a user who wants it dead sends either. So a frontend that hears nothing sends the same bytes again, and signs anew only for a new intent.
 
 ## 4. The app's own records, and the webhook
 
@@ -41,13 +41,14 @@ Whatever else the app keeps, such as search indexes, histories and views, is wri
 
 ## 5. Reads
 
-Serve rows and balances from the service's confirmed state, `GET /rows/<table>?<its key's fields>`, so a user sees a confirmed request at once. `GET /status/<seq>` gives a request's state, `GET /health` the batch up to which every batch has settled, and `GET /program` each action's fields and signing context, which the backend passes on to the frontend.
+Serve rows and balances from the service's confirmed state, `GET /rows/<table>?<its key's fields>`, so a user sees a confirmed request at once. `GET /status/<seq or id>` gives a request's state, after a restart too, `GET /health` the batch up to which every batch has settled, and `GET /program` each action's fields and signing context, which the backend passes on to the frontend.
 
 ## 6. Sealing
 
 - **When.** As rule 2 says, watching deposits and forced exits (§8). `POST /seal` takes the service's token.
-- **Its answers.** `sealed`, with the batch's number; `empty`, with nothing to seal; `in_flight`, the batch before has not settled: seal again once it has, as `batch.settled` or `GET /health` says; `returned`, the open batch was past a limit at its seal, or a batch before it came back, and the service restores (§7); `vault_stopped` (§9); and `blacklisted`, as Apogee's staff have blacklisted the app: until they lift it, the service answers every request `standby` with that reason, and it goes on by itself once they have.
-- **`full`.** Keep the requests answered `full`, in order, tell their users to wait, and send them again once the next seal is taken.
+- **Its answers.** `sealed`, with the batch's number; `empty`, with nothing to seal; `in_flight`, the batch before has not settled: seal again once it has, as `batch.settled` or `GET /health` says; `cadence`, a 429, sooner than one seal an hour allows (below); `returned`, the open batch was past a limit at its seal, or a batch before it came back, and the service restores (§7); `vault_stopped` (§9); and `blacklisted`, as Apogee's staff have blacklisted the app: until they lift it, the service answers every request `standby` with that reason, and it goes on by itself once they have.
+- **`full`.** Keep the requests answered `full`, in order, tell their users to wait, and send them again once the next seal is taken. Its reason says when the open batch may be sealed: once the batch in flight settles, and from `next_seal` on, which it carries where the hour holds that seal back.
+- **At most one an hour.** Every seal but a deployment's first waits an hour after the seal before: sooner, it answers 429 `cadence`, with `retry_after`, the seconds left, `next_seal`, the time from which a seal is taken, and the header `Retry-After`; `GET /health` gives `next_seal` too, as Apogee last answered it. Seal again once it has passed, from a timer, not a loop. Meanwhile the service keeps confirming requests into the open batch, so only their settlement waits. The seal before a change (§11) waits for `next_seal` too.
 
 ## 7. A returned batch
 
@@ -57,7 +58,7 @@ The handler of `batch.returned` (rule 3):
 3. Find the backend's requests among `actions`, the returned batch's, and `open`, the open batch's after it: each carries its signatures, `approvals`, and, where the service signed it as ADMIN, its `key`.
 4. Answer 2xx, and from a job of its own send again, in their order, those the backend still wants; tell the users of the others.
 
-Its route takes a large body, about twice the open batch's limit in bytes, 16 MB or more. Meanwhile the service restores from the last settled state, answering 503 `standby`: send again once it confirms. The returned requests' seqs answer 404 and are taken again by later requests, so the backend forgets the seqs it kept for them and reads `GET /feed` again: it lists every request the service now holds since the last settled batch.
+Its route takes a large body, about twice the open batch's limit in bytes, 16 MB or more. Meanwhile the service restores from the last settled state, answering 503 `standby`: send again once it confirms. The returned requests' seqs answer 404 and are taken again by later requests, so the backend forgets the seqs it kept for them and reads `GET /feed` again: it lists every request the service now holds since the last settled batch. A returned request keeps its id, which answers 404 until it is sent again.
 
 ## 8. Watching Ethereum
 
@@ -69,8 +70,8 @@ Once the vault is frozen or ceased, Apogee takes nothing more of the deployment:
 
 ## 10. Restart and recovery
 
-- **The service keeps nothing a restart trusts.** At each start it restores from Apogee, the last settled state and every batch since, answering `standby` meanwhile. A request it confirmed is never lost by a restart.
-- **One service writes a deployment at a time.** Another stands by while one holds it, and takes over once that one has gone silent, as a service restarted after a crash does. A service whose place was taken stands by, answering every request with the reason.
+- **The service keeps nothing a restart trusts.** At each start it restores from Apogee, the last settled state and every batch since, answering `standby` meanwhile. A request it confirmed is never lost by a restart, and its status, and its answer when sent again, stay as they were.
+- **One service writes a deployment at a time.** Another stands by while one holds it, and takes over once that one has gone silent, as a service restarted after a crash does. A service whose place was taken stands by, answering every request with the reason. One whose key Apogee refuses for good, as after a promotion moved it to another deployment, writes no more: its reason names the file to start it with.
 - **Halted.** The service stops in four cases, each found at a start: its deployment file's vault or chain is not Apogee's; the state it rebuilt does not match; a batch it replayed does not reproduce what Apogee recorded; or its key holds no ADMIN at the open batch's start. It stays up, answering every request with the reason: fix the cause, then restart it.
 - **The backend's own database lost.** Rebuild its records from the service: the confirmed state by `GET /rows`, and the requests since the last settled batch by `GET /feed`.
 
@@ -96,7 +97,7 @@ Requests signed under the old program and not yet applied are void: the frontend
 ## 12. The frontend
 
 - **Keys stay in the frontend.** Users' keys come from their recovery phrase, through Apogee's signing kit, `apogee-signing-kit`, which signs there. Neither the phrase nor a secret key ever reaches the backend.
-- **A status for each request,** from `GET /status/<seq>` and the webhook: confirmed, sealed, proven or executed, settled; or returned.
+- **A status for each request,** from `GET /status/<id>`, its id from the signing kit's `requestId`, and the webhook: confirmed, sealed, proven or executed, settled; or returned.
 - **Nothing of value is shown before `confirmed`.** No optimistic balance.
 - **A result that cannot be undone waits** until its batch has settled.
 
