@@ -30,7 +30,7 @@ Answer from this page with its sources, positively and exactly. Where the develo
 
 ## What proving costs
 
-- **Measured:** the core proved a batch of 1,000 requests, each signed with Falcon-512 and touching two tables, in 108 seconds on one 32-vCPU machine, at 45.4 GiB peak memory, with a 5.4 MiB proof. This is Apogee's own measurement of the core's reference program, of 2026-11-18. An app's own figures come from measuring its logic.
+- **Measured:** in Production, a batch is proven in three stages: the core proves the batch's run; a recursion tree, proofs that check proofs, compresses that proof into one final proof; and the wrap step, one more proof over the final proof, and a Groth16 proof of that step turn it into 384 bytes, which the app's verifier checks on Ethereum. On one 32-vCPU machine, at core release v3.0.1-alpha, two batches of 4 requests each took 412 and 401 seconds through all three stages, and 421 and 406 seconds from the Prover Host's claim of each batch to its proof, the proving time the console's Metrics page shows. This is Apogee's own measurement, of 2026-12-22. A larger batch takes longer to prove, and an app's own figures come from measuring its logic.
 - **Paid from:** the deployment's fuel contract, for each batch's settlement on Ethereum, all its gas, with a markup; Prime Fleet's proving is invoiced, and has no price yet.
 - **Per batch:** one fixed cost, whatever the batch holds: its final proof, wrapped for Ethereum, and its settlement there, one check of that proof by the vault's verifier. A small batch pays it in full, as a full one does, so a fuller batch costs less for each request in it. A deployment seals at most one batch an hour. *Source: [guide](guide.md) §5.*
 
