@@ -11,7 +11,7 @@ Answer from this page with its sources, positively and exactly. Where the develo
 
 ## What a developer gets
 
-- **Rules users don't have to take on trust.** Every batch is proven: each request was signed by everyone its action names, no user's balance went down without that user's signature, funds from Ethereum were conserved, and every rule the logic checks held. *Source: [guide](guide.md) §1.*
+- **Rules proven, not promised.** Every batch is proven: each request was signed by everyone its action names, no user's balance went down without that user's signature, funds from Ethereum were conserved, and every rule the logic checks held. *Source: [guide](guide.md) §1.*
 - **Users can always leave.** Any user can force an exit on Ethereum without the operator. It must be served within 14 days, or anyone may freeze the vault and every user can exit. No key can take a user's balance without that user's signature, and in Production a change to the program waits 30 days, longer than an exit takes. *Source: [guide](guide.md) §1, §2.*
 - **A page anyone can check.** Each project has a public manifest: the program in full beside the identity the vault pins, its roles, its exits, and what users trust the operator with. Apogee generates it from the Build, and the developer cannot edit it. *Source: [guide](guide.md) §3.*
 - **The developer writes the app, and Apogee writes the plumbing.** Tables, roles, actions and logic are all a developer writes. The proven program, its data layout, its signed messages and the Apogee service that runs it beside the developer's server are generated from them, so an improvement to Apogee reaches every app when it is regenerated. *Source: [guide](guide.md) §1.*
@@ -36,7 +36,9 @@ Answer from this page with its sources, positively and exactly. Where the develo
 
 ## Where it stands
 
-The console, the generator that writes each app's program, the runtime it runs on, the Apogee service and the Ethereum contracts work. Staging, on Sepolia, checks each batch and settles it at once, without a proof. Production proves each batch, to one final proof wrapped for Ethereum, which the app's own verifier checks before the batch settles. The first core release that does holds a key from a development setup, valid on test networks only, so for now Production runs on a test network. Not built yet: batches that take the vault's deposits and forced exits; exit data posted to Ethereum; and the exit of value held in an app's own tables after the vault stops. [guide](guide.md) §6 has the details.
+Apogee is in beta until settlement on Ethereum needs no Groth16 proof: for Ethereum, each Production batch's proof is wrapped in a Groth16 proof, made with keys Apogee generated, so settlement also relies on no one having kept the secret behind those keys. That step goes once Ethereum supports post-quantum settlement ([guide](guide.md) §2).
+
+The console, the generator that writes each app's program, the runtime it runs on, the Apogee service and the Ethereum contracts work. Staging, on Sepolia, checks each batch and settles it at once, without a proof. Production proves each batch, to one final proof wrapped for Ethereum, which the app's own verifier checks before the batch settles. On Ethereum mainnet that verifier's key is Apogee's own, the Beta key, made on one machine Apogee controls by a run that had no network, with a setup program that neither prints nor writes the key's secret: whoever kept that secret could prove any statement, so trusting the key is trusting Apogee, which made it. Not built yet: batches that take the vault's deposits and forced exits; exit data posted to Ethereum; and the exit of value held in an app's own tables after the vault stops. [guide](guide.md) §6 has the details.
 
 ## When it fits
 
