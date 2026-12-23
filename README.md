@@ -13,7 +13,7 @@ When your agent first connects, a tab opens on Apogee's approval page. Sign in, 
 ### Claude Code
 
 ```
-/plugin marketplace add darth-cy/apogee-plugin
+/plugin marketplace add G-Web3-Networks/apogee-plugin
 /plugin install apogee@apogee
 ```
 
@@ -21,7 +21,7 @@ Then run `/mcp` and sign in. To add only the server: `claude mcp add --transport
 
 ### Claude (web and desktop app)
 
-In **Customize > Plugins**, choose **Add > Add marketplace**, enter `darth-cy/apogee-plugin` and install Apogee, then connect its connector on the plugin's page. To add only the server, choose **Customize > Connectors > Add > Add custom connector** and enter the address above. On Team and Enterprise plans, an Owner adds the connector first.
+In **Customize > Plugins**, choose **Add > Add marketplace**, enter `G-Web3-Networks/apogee-plugin` and install Apogee, then connect its connector on the plugin's page. To add only the server, choose **Customize > Connectors > Add > Add custom connector** and enter the address above. On Team and Enterprise plans, an Owner adds the connector first.
 
 ### ChatGPT
 
@@ -42,7 +42,7 @@ Apogee never asks for a recovery phrase, a private key or your webhook secret, a
 
 ## Support
 
-Open an issue at https://github.com/darth-cy/apogee-plugin/issues.
+Open an issue at https://github.com/G-Web3-Networks/apogee-plugin/issues.
 
 ## Maintainers
 

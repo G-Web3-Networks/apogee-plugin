@@ -5,11 +5,11 @@
   "description": "Connect your AI agent to your Apogee projects to design the app, write and build its logic, and run its lifecycle, while a person confirms promotion, resets, versions and service keys.",
   "author": { "name": "Apogee" },
   "homepage": "https://apogee.gweb3.io",
-  "repository": "https://github.com/darth-cy/apogee-plugin",
+  "repository": "https://github.com/G-Web3-Networks/apogee-plugin",
   "license": "MIT",
   "keywords": ["apogee", "mcp", "zero-knowledge", "ethereum", "deployment"],
   "icon": "./assets/icon.svg",
   "documentationUrl": "https://apogee.gweb3.io/mcp/guide.md",
-  "supportUrl": "https://github.com/darth-cy/apogee-plugin/issues",
+  "supportUrl": "https://github.com/G-Web3-Networks/apogee-plugin/issues",
   "mcpServers": "./.mcp.json"
 }
