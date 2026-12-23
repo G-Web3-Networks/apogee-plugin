@@ -22,7 +22,7 @@ Build lists every reason a project does not build, each with its place.
 
 ## 2. Tables
 
-- **A table maps a key to a value,** like a database table with a primary key. The key and the value are fixed-width fields of these types: `bool`; unsigned integers `u8`, `u16`, `u32`, `u64` and `u128`; `U256` for amounts; `UserAddress`; `L1Address`, an Ethereum address or token; `bytes32`; and enums.
+- **A table maps a key to a value,** like a database table with a primary key. The key and the value are fixed-width fields of these types: `bool`; unsigned integers `u8`, `u16`, `u32`, `u64` and `u128`; `U256` for amounts; `UserAddress`; `Owner`, a user address or an entity's (below), for whoever holds a balance; `L1Address`, an Ethereum address or token; `bytes32`; and enums.
 - **A record fits one leaf.** The Tables page shows each table's byte budget, and where padding costs bytes. Split a record that does not fit.
 - **Keys are how actions find records.** Logic reads a record by its exact key, and cannot search or list a table. The backend keeps its own indexes for search and lists, and passes keys in the actions' fields.
 - **Absent is a state.** A key with no record reads as absent, and logic decides what that means.
@@ -39,7 +39,7 @@ Build lists every reason a project does not build, each with its place.
 
 - **ADMIN** is role 0, built in. Its holders sign every batch's statement and grant and revoke every role, through the built-in actions `grant_role` and `revoke_role`.
 - **The app's roles** take ids from 1. A role's id never changes once declared, and once the app is live, no role is removed or renamed: a later version may only add roles, which start with no holders.
-- **A role is a set of holders,** each a user address. The genesis holders are who holds each role when the deployment starts: at least one for ADMIN, and two advised, kept apart, so that either can replace the other's lost key. A person sets them on the Roles page.
+- **A role is a set of holders,** each a user address. The genesis holders are who holds each role when the deployment starts: at least one for ADMIN, and two advised, kept apart, so that either can replace the other's lost key. A person sets them on the Roles page. The contracts start from the holders Apogee records at the project's creation, a Staging reset or promotion, not from the Roles page as it is later: in Staging, until the contracts are deployed, the launch checklist warns of holders a reset has not recorded, and after promotion they are fixed ([the guide](../guide.md) §6).
 - **A role among an action's signers** brings in a party the backend needs. It is no guard against a stolen ADMIN key, which can grant itself any role.
 
 ## 5. Actions and their signers

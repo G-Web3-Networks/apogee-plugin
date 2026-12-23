@@ -66,7 +66,7 @@ Read the vault through the backend's own node, at the finalized block: its depos
 
 ## 9. A stopped vault
 
-Once the vault is frozen or ceased, Apogee takes nothing more of the deployment: the seal that finds it answers `vault_stopped`, and from then on the service answers every request with that reason. Requests recorded after the stop never take effect. Tell users to exit through the vault: a deposit the stopped state does not include is refunded to who paid it, and each balance escapes at the last settled state ([the guide](../guide.md) §1).
+Once the vault is frozen or ceased, Apogee takes nothing more of the deployment: the seal that finds it answers `vault_stopped`, and from then on the service answers every request with that reason. Requests recorded after the stop never take effect. Tell users to exit through the vault: a deposit the stopped state does not include can be refunded to who paid it, once, by the vault's `refund`, which anyone may send, and each balance escapes at the last settled state ([the guide](../guide.md) §1). The ETH left in the deployment's fuel contracts stays the developer's: a person withdraws it on the Fuel page, in any state of the vault, and once the project is deleted, with Recover fuel on its card on the projects page, or by hand through the admin contract ([the guide](../guide.md) §2).
 
 ## 10. Restart and recovery
 
@@ -87,12 +87,12 @@ Once the vault is frozen or ceased, Apogee takes nothing more of the deployment:
 1. Stop taking requests: hold them, as for `full`.
 2. Seal the open batch, and let every batch settle.
 3. Stop the service.
-4. A person goes live on the Contracts page. The Suite refuses while a service is connected, a batch has not settled or the open batch holds a request; from its check until the go-live is confirmed, or canceled, Apogee refuses every service the deployment.
+4. A person goes live on the Contracts page. The Suite refuses while a service is connected, a batch has not settled or the open batch holds a request; from its check until the go-live is finished, or canceled, which it can be only until its activation is in a block, Apogee refuses every service the deployment.
 5. Start the service of the new program. In Production it takes the version's key, which moved to Production at the go-live and replaced the previous version's, which no longer works. Before launch, a Staging go-live keeps the Initial Release's key. A service of the old program exits, naming the new one.
 
 Requests signed under the old program and not yet applied are void: the frontend reads `GET /program` again, signs under the new program, and asks its users to sign again what did not apply.
 
-**Deleting a Production project with contracts,** on Settings: **Close**, step by step: pause deposits, seal the open batch, let every batch settle, stop the service, then cease the vault; or **Cease now**, at the last settled state. Tell users first, and ask them to withdraw.
+**Deleting a Production project with contracts,** on Settings: **Close**, step by step: pause deposits, seal the open batch, let every batch settle, stop the service, then cease the vault; or **Cease now**, at the last settled state. Tell users first, and ask them to withdraw. The Delete dialog shows the fuel left, to withdraw before Delete; what stays can still be withdrawn from the deleted project's card on the projects page.
 
 ## 12. The frontend
 
