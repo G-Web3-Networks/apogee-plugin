@@ -32,7 +32,7 @@ Build lists every reason a project does not build, each with its place.
 ## 3. Tables that hold funds, and their claims
 
 - **A table holds funds** when its rows hold value for someone. Each row then owns an **entity**, an address with balances that only the app's logic can move.
-- **Claims** say who receives an entity's value if the vault freezes or the deployment ceases: a field of the row naming the person, or a share field in a second table whose key starts with this table's key. Without claims the value is stranded, and the launch checklist warns. The vault's exit for that value is not built yet ([guide](../guide.md) §6).
+- **Claims** say who receives an entity's value if the vault freezes or the deployment ceases: a field of the row naming the person, or a share field in a second table whose key starts with this table's key. Today that value comes back only through the app's own actions while it runs, so after a freeze or a cease it has no way out. **Not built yet:** the vault's exit for that value ([guide](../guide.md) §6). As designed for launch, it shares each table's value out by its claims, and only a vault created after it is built offers it. Without claims the value is stranded even then, and the launch checklist warns.
 - **Remove such a row only once its entity is empty.**
 
 ## 4. Roles

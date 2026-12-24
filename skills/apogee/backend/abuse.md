@@ -13,7 +13,7 @@ Any public backend needs limits. On Apogee they matter more, for five reasons. T
 4. **A rejected request still costs a run.** Checking a request means running the app's logic, even when the answer is no.
 5. **Records stay.** A record an action creates stays in the state until logic removes it.
 
-A deployment takes at most one seal an hour, so once a flood fills the open batch, every request may be answered `full` until the next seal the hour allows: keep a flood well below the open batch's limit.
+A deployment takes at most one seal an hour, so once a flood fills the open batch, every request may be answered `full` until the next seal the hour allows, which the service takes on its own: keep a flood well below the open batch's limit.
 
 ## Where to set limits
 
