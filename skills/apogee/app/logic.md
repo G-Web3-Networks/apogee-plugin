@@ -54,7 +54,7 @@ The proof covers every instruction the logic runs, so cost follows the work. For
 4. **Its loops and allocations.** Every iteration is proven. Memory is never freed during a batch, so allocate outside loops and size collections up front.
 
 And the backend's levers, for a whole batch:
-- **Fuller batches** spread each batch's fixed costs: the signature check on the batch's statement, opening and writing back each table it touches, and in Production its final proof, wrapped for Ethereum, which the vault's verifier checks once as it settles, the same for a batch of one request as for a full one. A deployment seals on its schedule, one batch a day by default, never more than one an hour, so let requests gather in the open batch between seals ([guide](../guide.md) §5).
+- **Fuller batches** spread each batch's fixed costs: the signature check on the batch's statement, opening and writing back each table it touches, and in Production its final proof, wrapped for Ethereum, which the vault's verifier checks once as it settles, the same for a batch of one request as for a full one. A deployment seals when its backend decides, never more than one batch an hour, so let requests gather in the open batch between seals ([guide](../guide.md) §5).
 - **Proving is paid in whole blocks of work,** so a batch that barely starts a block pays for all of it.
 
 ## 5. Patterns that prove cheaper

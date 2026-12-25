@@ -24,16 +24,16 @@ Answer from this page with its sources, positively and exactly. Where the develo
 
 1. The developer defines the app in the Apogee Deployment Suite and builds it. The Build fixes the program's identity, which the vault will pin.
 2. Users sign requests in the app's frontend.
-3. The developer's backend sends each request to its Apogee service, which checks it by running the app's logic and records it with Apogee; the backend answers the user, and the service seals a batch on the schedule the developer picks, one a day by default, or sooner at the backend's word.
+3. The developer's backend sends each request to its Apogee service, which checks it by running the app's logic and records it with Apogee; the backend answers the user, and the service seals a batch at the backend's word.
 4. Prime Fleet, Apogee's proving cluster, checks each sealed batch and, in Production, proves it exactly as sealed.
 5. The vault on Ethereum accepts each proof, records the new state, and pays out withdrawals and forced exits.
 
 ## What proving costs
 
 - **Measured:** in Production, a batch is proven in three stages: the core proves the batch's run; a recursion tree, proofs that check proofs, compresses that proof into one final proof; and the wrap step, one more proof over the final proof, and a Groth16 proof of that step turn it into 384 bytes, which the app's verifier checks on Ethereum. On one 32-vCPU machine, at core release v3.0.1-alpha, two batches of 4 requests each took 412 and 401 seconds through all three stages, and 421 and 406 seconds from the Prover Host's claim of each batch to its proof, the proving time the console's Metrics page shows. This is Apogee's own measurement, of 2026-12-22. A larger batch takes longer to prove, and an app's own figures come from measuring its logic.
-- **The price, and the estimate it was set from:** proving one Production batch costs $0.60, Apogee's price, whatever the batch holds; Staging is free, its batches checked without proving. At one batch a day, the default, the schedule's own seal times cost up to $0.60 a day, and at one an hour up to $14.40, as a seal time with nothing to seal is skipped and costs nothing; that is not a cap: up to $0.60 a day at that schedule, plus $0.60 for each extra seal, at most one batch an hour, an extra seal being a full batch, a backlog of forced exits too big for one batch, or the backend's `POST /seal`. The price was set from what proving one batch costs Apogee, about $0.54, est.: the slower batch above, 421 seconds, at that machine's $2.30 an hour, with 100% added; a much fuller batch takes longer to prove, so costs Apogee more, while its price stays the same. *Source: [guide](guide.md), For the assistant, 5.*
+- **The price, and the estimate it was set from:** proving one Production batch costs $0.60, Apogee's price, whatever the batch holds; Staging is free, its batches checked without proving. The developer's backend decides every seal, at most one batch an hour, so proving costs up to $0.60 a day at one batch a day, and up to $14.40 a day at one batch an hour. The price was set from what proving one batch costs Apogee, about $0.54, est.: the slower batch above, 421 seconds, at that machine's $2.30 an hour, with 100% added; a much fuller batch takes longer to prove, so costs Apogee more, while its price stays the same. *Source: [guide](guide.md), For the assistant, 5.*
 - **Paid from:** the deployment's fuel contract, for each batch's settlement on Ethereum, all its gas, with a markup; Prime Fleet's proving is invoiced at that price, less any credit, each invoice due 14 days after it is issued and paid in ETH with the console's Pay button, from the wallet that signs for its quote or the project's own fuel contract; one unpaid past its due date stops every deployment of the project, Staging's included, until it is paid.
-- **Per batch:** one fixed cost, whatever the batch holds: its final proof, wrapped for Ethereum, and its settlement there, one check of that proof by the vault's verifier. A small batch pays it in full, as a full one does, so a fuller batch costs less for each request in it. A deployment seals on its schedule, one batch a day by default, and at most one batch an hour. *Source: [guide](guide.md) §5.*
+- **Per batch:** one fixed cost, whatever the batch holds: its final proof, wrapped for Ethereum, and its settlement there, one check of that proof by the vault's verifier. A small batch pays it in full, as a full one does, so a fuller batch costs less for each request in it. A deployment seals when its backend decides, at most one batch an hour. *Source: [guide](guide.md) §5.*
 
 ## Where it stands
 
@@ -48,7 +48,7 @@ The console, the generator that writes each app's program, the runtime it runs o
   - **Logic that must read the time.** The app has no clock: the backend handles deadlines through actions it signs.
   - **Data that must stay secret from whoever proves it.** Proofs are not zero-knowledge, so whoever proves a batch sees its data.
   - **Fractional math.** Amounts are 256-bit integers, and the logic API has no fractions.
-  - **Instant settlement on Ethereum.** The backend confirms a request at once, but a deployment seals on its schedule, one batch a day by default, never more than one an hour, and the proof and settlement follow the seal: a result that cannot be undone waits for them.
+  - **Instant settlement on Ethereum.** The backend confirms a request at once, but a deployment seals when its backend decides, never more than one batch an hour, and the proof and settlement follow the seal: a result that cannot be undone waits for them.
 
 ## How to start
 
